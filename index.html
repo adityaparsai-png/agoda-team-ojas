@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where in the World? 🌍</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0a1628;
+    --ocean: #0d2b4e;
+    --sand: #f5e6c8;
+    --gold: #f0a500;
+    --coral: #ff6b4a;
+    --mint: #4ecdc4;
+    --white: #fdfaf5;
+    --card-bg: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sky);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated star background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 15%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 75% 40%, rgba(240,165,0,0.4) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 35vh;
+    background: linear-gradient(to top, rgba(13,43,78,0.8), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 2rem 0 3rem;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .globe-icon {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    animation: spin 20s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(240,165,0,0.4);
+    letter-spacing: -1px;
+  }
+
+  .header p {
+    color: rgba(255,255,255,0.6);
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 0.7rem 1rem;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .tab.active {
+    background: var(--gold);
+    color: var(--sky);
+    font-weight: 700;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Form elements */
+  .form-group {
+    margin-bottom: 1.2rem;
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(240,165,0,0.15);
+  }
+
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* Buttons */
+  .btn {
+    padding: 0.8rem 1.8rem;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--sky);
+    width: 100%;
+    padding: 1rem;
+    font-size: 1rem;
+  }
+
+  .btn-primary:hover { background: #ffc02a; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(240,165,0,0.35); }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: var(--white);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+  .btn-coral { background: var(--coral); color: white; }
+  .btn-coral:hover { background: #ff8066; transform: translateY(-2px); }
+
+  .btn-mint { background: var(--mint); color: var(--sky); font-weight: 700; }
+  .btn-mint:hover { background: #6eddd5; transform: translateY(-2px); }
+
+  /* Photo upload area */
+  .upload-area {
+    border: 2px dashed rgba(240,165,0,0.4);
+    border-radius: 14px;
+    padding: 2.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .upload-area:hover { border-color: var(--gold); background: rgba(240,165,0,0.05); }
+  .upload-area .icon { font-size: 2.5rem; margin-bottom: 0.5rem; display: block; }
+  .upload-area p { color: rgba(255,255,255,0.5); font-size: 0.9rem; }
+  .upload-area input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+  #preview-img {
+    width: 100%;
+    max-height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  /* Photo cards in gallery */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.5rem;
+  }
+
+  .photo-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .photo-card:hover { transform: translateY(-4px); box-shadow: 0 12px 35px rgba(0,0,0,0.4); }
+
+  .photo-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-card-body { padding: 1rem; }
+
+  .photo-card-body .submitter {
+    font-size: 0.78rem;
+    color: var(--gold);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 0.3rem;
+  }
+
+  .photo-card-body .hint {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 0.8rem;
+    font-style: italic;
+  }
+
+  .guess-section { display: flex; gap: 0.5rem; }
+  .guess-section input { flex: 1; font-size: 0.85rem; padding: 0.55rem 0.75rem; }
+  .guess-section button { padding: 0.55rem 1rem; font-size: 0.8rem; }
+
+  .guesses-list { margin-top: 0.8rem; }
+
+  .guess-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 0.3rem;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .guess-item .name { color: var(--mint); font-weight: 600; min-width: 70px; }
+  .guess-item .location { color: rgba(255,255,255,0.7); }
+
+  .reveal-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 0.5rem;
+  }
+
+  .badge-revealed { background: rgba(78,205,196,0.2); color: var(--mint); border: 1px solid rgba(78,205,196,0.4); }
+  .badge-hidden { background: rgba(255,107,74,0.2); color: var(--coral); border: 1px solid rgba(255,107,74,0.4); cursor: pointer; }
+
+  /* Scoreboard */
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    margin-bottom: 0.6rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    transition: background 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .score-row:first-child { background: rgba(240,165,0,0.12); border-color: rgba(240,165,0,0.3); }
+  .score-row:nth-child(2) { background: rgba(200,200,200,0.08); }
+  .score-row:nth-child(3) { background: rgba(205,127,50,0.08); }
+
+  .rank { font-size: 1.2rem; width: 2rem; text-align: center; }
+  .player-name { flex: 1; font-weight: 500; padding: 0 0.8rem; }
+  .score-points {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .score-label { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: rgba(255,255,255,0.3);
+  }
+  .empty-state .big { font-size: 3rem; margin-bottom: 0.8rem; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--mint);
+    color: var(--sky);
+    padding: 0.75rem 1.5rem;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hidden { display: none !important; }
+
+  /* How to play */
+  .how-to {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .step {
+    flex: 1;
+    min-width: 150px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .step .num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--sky);
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 0.5rem;
+  }
+  .step p { font-size: 0.82rem; color: rgba(255,255,255,0.6); line-height: 1.4; }
+
+  .name-bar {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+    background: rgba(240,165,0,0.08);
+    border: 1px solid rgba(240,165,0,0.2);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .name-bar .form-group { flex: 1; margin: 0; }
+  .name-bar .btn { white-space: nowrap; }
+  .name-display { font-size: 0.9rem; color: rgba(255,255,255,0.6); }
+  .name-display strong { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .photo-grid { grid-template-columns: 1fr; }
+    .how-to { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="globe-icon">🌍</span>
+    <h1>Where in the World?</h1>
+    <p>Agoda Team Building · Travel Photo Guessing Game</p>
+  </div>
+
+  <!-- Name bar -->
+  <div class="name-bar" id="name-bar">
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="player-name-input" placeholder="e.g. Priya, Jake, Mei..." maxlength="30">
+    </div>
+    <button class="btn btn-primary" style="width:auto;padding:0.75rem 1.2rem" onclick="setName()">Set Name ✓</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('submit')">📷 Submit Photo</button>
+    <button class="tab" onclick="switchTab('guess')">🔍 Guess!</button>
+    <button class="tab" onclick="switchTab('scores')">🏆 Scores</button>
+  </div>
+
+  <!-- SUBMIT TAB -->
+  <div id="tab-submit" class="card">
+    <h2>📷 Submit Your Travel Photo</h2>
+
+    <div class="how-to">
+      <div class="step"><div class="num">1</div><p>Upload a travel photo (yours or anywhere in the world!)</p></div>
+      <div class="step"><div class="num">2</div><p>Add a sneaky hint — make it tricky but not impossible</p></div>
+      <div class="step"><div class="num">3</div><p>Let your teammates guess the location!</p></div>
+    </div>
+
+    <div class="form-group">
+      <label>Upload Photo</label>
+      <div class="upload-area" id="upload-area">
+        <span class="icon">🖼️</span>
+        <p>Click or drag a photo here</p>
+        <input type="file" accept="image/*" onchange="previewPhoto(event)">
+      </div>
+      <img id="preview-img" alt="preview">
+    </div>
+
+    <div class="form-group">
+      <label>Mysterious Hint (optional — make it fun!)</label>
+      <input type="text" id="hint-input" placeholder='e.g. "The food here will destroy your stomach in the best way" 🌶️' maxlength="120">
+    </div>
+
+    <button class="btn btn-primary" onclick="submitPhoto()">🌐 Submit to the Game!</button>
+  </div>
+
+  <!-- GUESS TAB -->
+  <div id="tab-guess" class="card hidden">
+    <h2>🔍 Guess the Locations</h2>
+    <p style="color:rgba(255,255,255,0.45);font-size:0.88rem;margin-bottom:1.2rem;">Type where you think each photo was taken, then reveal the answer!</p>
+    <div class="photo-grid" id="photos-container">
+      <div class="empty-state">
+        <div class="big">🗺️</div>
+        <p>No photos submitted yet.<br>Be the first to add one!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCORES TAB -->
+  <div id="tab-scores" class="card hidden">
+    <h2>🏆 Leaderboard</h2>
+    <p style="color:rgba(255,255,255,0.45);font-size:0.88rem;margin-bottom:1.5rem;">Points are awarded when the host reveals your location was correct!</p>
+    <div id="scores-container">
+      <div class="empty-state">
+        <div class="big">🌟</div>
+        <p>No scores yet — start guessing!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ────────────────────────────────────────────────
+  let currentPlayer = localStorage.getItem('witw_player') || '';
+  let photos = JSON.parse(localStorage.getItem('witw_photos') || '[]');
+  let scores = JSON.parse(localStorage.getItem('witw_scores') || '{}');
+
+  // ── Name ─────────────────────────────────────────────────
+  function setName() {
+    const val = document.getElementById('player-name-input').value.trim();
+    if (!val) return showToast('Please enter your name first!');
+    currentPlayer = val;
+    localStorage.setItem('witw_player', val);
+    document.getElementById('name-bar').innerHTML = `<div class="name-display">Playing as: <strong>${currentPlayer}</strong> &nbsp;·&nbsp; <span style="cursor:pointer;color:rgba(255,255,255,0.4);font-size:0.82rem" onclick="resetName()">Change</span></div>`;
+    showToast(`Welcome, ${currentPlayer}! 🎉`);
+  }
+
+  function resetName() {
+    currentPlayer = '';
+    localStorage.removeItem('witw_player');
+    document.getElementById('name-bar').innerHTML = `
+      <div class="form-group"><label>Your Name</label><input type="text" id="player-name-input" placeholder="e.g. Priya, Jake, Mei..." maxlength="30"></div>
+      <button class="btn btn-primary" style="width:auto;padding:0.75rem 1.2rem" onclick="setName()">Set Name ✓</button>`;
+  }
+
+  if (currentPlayer) {
+    document.getElementById('name-bar').innerHTML = `<div class="name-display">Playing as: <strong>${currentPlayer}</strong> &nbsp;·&nbsp; <span style="cursor:pointer;color:rgba(255,255,255,0.4);font-size:0.82rem" onclick="resetName()">Change</span></div>`;
+  }
+
+  // ── Tabs ─────────────────────────────────────────────────
+  function switchTab(name) {
+    ['submit','guess','scores'].forEach(t => {
+      document.getElementById('tab-'+t).classList.toggle('hidden', t !== name);
+    });
+    document.querySelectorAll('.tab').forEach((btn, i) => {
+      btn.classList.toggle('active', ['submit','guess','scores'][i] === name);
+    });
+    if (name === 'guess') renderPhotos();
+    if (name === 'scores') renderScores();
+  }
+
+  // ── Photo Upload ──────────────────────────────────────────
+  let uploadedDataUrl = null;
+
+  function previewPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedDataUrl = ev.target.result;
+      const img = document.getElementById('preview-img');
+      img.src = uploadedDataUrl;
+      img.style.display = 'block';
+      document.getElementById('upload-area').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function submitPhoto() {
+    if (!currentPlayer) return showToast('Set your name first! 👆');
+    if (!uploadedDataUrl) return showToast('Please upload a photo first!');
+    const hint = document.getElementById('hint-input').value.trim();
+
+    const photo = {
+      id: Date.now(),
+      submitter: currentPlayer,
+      image: uploadedDataUrl,
+      hint: hint || null,
+      guesses: [],
+      revealed: false,
+      answer: null
+    };
+
+    photos.push(photo);
+    save();
+    showToast('Photo submitted! ✈️ Switch to Guess tab!');
+
+    // reset form
+    uploadedDataUrl = null;
+    document.getElementById('hint-input').value = '';
+    document.getElementById('preview-img').style.display = 'none';
+    document.getElementById('upload-area').style.display = 'block';
+  }
+
+  // ── Render Photos ─────────────────────────────────────────
+  function renderPhotos() {
+    const container = document.getElementById('photos-container');
+    if (!photos.length) {
+      container.innerHTML = `<div class="empty-state"><div class="big">🗺️</div><p>No photos submitted yet.<br>Be the first to add one!</p></div>`;
+      return;
+    }
+
+    container.innerHTML = photos.map((p, idx) => {
+      const myGuess = p.guesses.find(g => g.name === currentPlayer);
+      const guessesHTML = p.guesses.map(g =>
+        `<div class="guess-item"><span class="name">${g.name}</span><span class="location">${p.revealed ? g.location : '❓ hidden'}</span></div>`
+      ).join('');
+
+      const revealSection = currentPlayer === p.submitter
+        ? `<div class="divider"></div>
+           ${p.revealed
+             ? `<div class="reveal-badge badge-revealed">✅ Answer: ${p.answer}</div>`
+             : `<div style="display:flex;gap:0.5rem;margin-top:0.5rem">
+                  <input id="ans-${p.id}" type="text" placeholder="The real answer is..." style="flex:1;font-size:0.82rem;padding:0.5rem 0.7rem">
+                  <button class="btn btn-mint" style="padding:0.5rem 0.8rem;font-size:0.78rem" onclick="revealAnswer(${p.id})">Reveal 🎉</button>
+                </div>`
+           }`
+        : '';
+
+      return `
+        <div class="photo-card">
+          <img src="${p.image}" alt="mystery location">
+          <div class="photo-card-body">
+            <div class="submitter">📍 by ${p.submitter}</div>
+            ${p.hint ? `<div class="hint">💬 "${p.hint}"</div>` : ''}
+            ${!myGuess && currentPlayer !== p.submitter ? `
+              <div class="guess-section">
+                <input id="guess-${p.id}" type="text" placeholder="Your guess..." maxlength="60">
+                <button class="btn btn-coral" style="font-size:0.78rem;padding:0.5rem 0.8rem" onclick="submitGuess(${p.id})">Guess!</button>
+              </div>` : ''}
+            ${myGuess ? `<div style="font-size:0.82rem;color:rgba(255,255,255,0.45);margin:0.4rem 0">Your guess: <strong style="color:var(--mint)">${myGuess.location}</strong></div>` : ''}
+            ${p.guesses.length ? `<div class="guesses-list">${guessesHTML}</div>` : ''}
+            ${revealSection}
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function submitGuess(photoId) {
+    if (!currentPlayer) return showToast('Set your name first!');
+    const input = document.getElementById('guess-' + photoId);
+    const val = input.value.trim();
+    if (!val) return showToast('Type your guess!');
+
+    const photo = photos.find(p => p.id === photoId);
+    if (!photo) return;
+    if (photo.guesses.find(g => g.name === currentPlayer)) return showToast('Already guessed!');
+
+    photo.guesses.push({ name: currentPlayer, location: val });
+    save();
+    renderPhotos();
+    showToast('Guess submitted! 🌏');
+  }
+
+  function revealAnswer(photoId) {
+    const photo = photos.find(p => p.id === photoId);
+    if (!photo) return;
+    const ans = document.getElementById('ans-' + photoId).value.trim();
+    if (!ans) return showToast('Enter the answer first!');
+
+    photo.revealed = true;
+    photo.answer = ans;
+
+    // Award points to correct guessers
+    photo.guesses.forEach(g => {
+      const guess = g.location.toLowerCase().replace(/[^a-z0-9]/g,'');
+      const answer = ans.toLowerCase().replace(/[^a-z0-9]/g,'');
+      if (guess.includes(answer) || answer.includes(guess)) {
+        scores[g.name] = (scores[g.name] || 0) + 10;
+      }
+    });
+
+    save();
+    renderPhotos();
+    showToast('Answer revealed! 🎊 Points awarded!');
+  }
+
+  // ── Scores ────────────────────────────────────────────────
+  function renderScores() {
+    const container = document.getElementById('scores-container');
+    const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+    if (!sorted.length) {
+      container.innerHTML = `<div class="empty-state"><div class="big">🌟</div><p>No scores yet — start guessing!</p></div>`;
+      return;
+    }
+
+    const medals = ['🥇','🥈','🥉'];
+    container.innerHTML = sorted.map(([name, pts], i) =>
+      `<div class="score-row" style="animation-delay:${i*0.08}s">
+        <span class="rank">${medals[i] || (i+1)}</span>
+        <span class="player-name">${name}</span>
+        <div style="text-align:right">
+          <div class="score-points">${pts}</div>
+          <div class="score-label">points</div>
+        </div>
+      </div>`
+    ).join('');
+  }
+
+  // ── Helpers ───────────────────────────────────────────────
+  function save() {
+    localStorage.setItem('witw_photos', JSON.stringify(photos));
+    localStorage.setItem('witw_scores', JSON.stringify(scores));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
